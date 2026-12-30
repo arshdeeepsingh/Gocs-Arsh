@@ -1,4 +1,5 @@
 @implements IDisposable
+@inject NavigationManager Nav
 
 <div class="gocs-splash @(fadeOut ? "gocs-fade-out" : "")">
     <!-- Subtle amber glow behind title -->
@@ -175,6 +176,10 @@
                 if (OnFinish.HasDelegate)
                 {
                     await OnFinish.InvokeAsync();
+                }
+                else
+                {
+                    Nav.NavigateTo("/dashboard", replace: true);
                 }
             }
             catch (TaskCanceledException)
