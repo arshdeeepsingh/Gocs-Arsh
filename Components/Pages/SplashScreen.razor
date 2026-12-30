@@ -1,7 +1,192 @@
-<main class="splash-screen">
-    <section class="splash-card" aria-labelledby="splash-title">
-        <p class="splash-eyebrow">GOCS</p>
-        <h1 id="splash-title">Welcome to Gocs-Arsh</h1>
-        <p>Your Blazor Server app is ready.</p>
-    </section>
-</main>
+@implements IDisposable
+
+<div class="gocs-splash @(fadeOut ? "gocs-fade-out" : "")">
+    <!-- Subtle amber glow behind title -->
+    <div class="gocs-glow"></div>
+
+    <!-- Center: Icon + Company Name -->
+    <div class="gocs-center">
+        <div class="gocs-icon-box">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 class="gocs-globe"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                <path d="M2 12h20"></path>
+            </svg>
+        </div>
+
+        <h1 class="gocs-title">GOCS</h1>
+        <p class="gocs-subtitle">Gagan Overseas Consultancy Services</p>
+        <p class="gocs-desk">Gulf Manpower Desk</p>
+    </div>
+
+    <!-- Bottom: From Arshdeep Singh -->
+    <div class="gocs-footer">
+        <span class="gocs-from">from</span>
+        <span class="gocs-author">ARSHDEEP SINGH</span>
+    </div>
+</div>
+
+<style>
+    .gocs-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0b4f4a 0%, #0f6b63 50%, #083835 100%);
+        padding: 0 1.5rem;
+        color: #ffffff;
+        opacity: 1;
+        transition: opacity 0.5s ease;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .gocs-fade-out {
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    .gocs-glow {
+        pointer-events: none;
+        position: absolute;
+        height: 16rem;
+        width: 16rem;
+        border-radius: 9999px;
+        background: rgba(251, 191, 36, 0.15);
+        filter: blur(64px);
+    }
+
+    .gocs-center {
+        position: relative;
+        z-index: 10;
+        max-width: 42rem;
+        text-align: center;
+    }
+
+    .gocs-icon-box {
+        margin: 0 auto 1.25rem auto;
+        display: flex;
+        height: 4rem;
+        width: 4rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        border: 1px solid rgba(251, 191, 36, 0.30);
+        background: rgba(255, 255, 255, 0.10);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(4px);
+    }
+
+    .gocs-globe {
+        height: 2.25rem;
+        width: 2.25rem;
+        color: #fcd34d;
+    }
+
+    .gocs-title {
+        margin: 0;
+        font-size: 3.75rem;
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: #ffffff;
+    }
+
+    .gocs-subtitle {
+        margin: 0.5rem 0 0 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        letter-spacing: 0.025em;
+        color: #ecfdf5;
+    }
+
+    .gocs-desk {
+        margin: 0.75rem 0 0 0;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.22em;
+        color: rgba(209, 250, 229, 0.75);
+    }
+
+    .gocs-footer {
+        position: absolute;
+        bottom: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .gocs-from {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        color: rgba(209, 250, 229, 0.70);
+    }
+
+    .gocs-author {
+        margin-top: 0.125rem;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.025em;
+        color: #fcd34d;
+    }
+
+    @@media (min-width: 640px) {
+        .gocs-title {
+            font-size: 6rem;
+        }
+
+        .gocs-subtitle {
+            font-size: 1.125rem;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public EventCallback OnFinish { get; set; }
+
+    private bool fadeOut = false;
+    private CancellationTokenSource? cts;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            cts = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(3000, cts.Token);
+                fadeOut = true;
+                StateHasChanged();
+
+                await Task.Delay(500, cts.Token);
+                if (OnFinish.HasDelegate)
+                {
+                    await OnFinish.InvokeAsync();
+                }
+            }
+            catch (TaskCanceledException)
+            {
+                // Component was disposed before timers finished
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
+    }
+}
