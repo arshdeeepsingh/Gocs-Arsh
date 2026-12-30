@@ -4,17 +4,3 @@
 <PageTitle>GOCS — Gulf Manpower Desk</PageTitle>
 
 <Dashboard />
-
-@if (showSplash)
-{
-    <SplashScreen OnFinish="HideSplash" />
-}
-
-@code {
-    private bool showSplash = true;
-
-    private void HideSplash()
-    {
-        showSplash = false;
-    }
-}
