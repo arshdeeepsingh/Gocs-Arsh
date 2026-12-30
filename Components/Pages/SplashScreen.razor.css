@@ -1,0 +1,32 @@
+.splash-screen {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 2rem;
+    background: linear-gradient(145deg, #10243a, #1d4560);
+    color: #f5f8fb;
+    text-align: center;
+}
+
+.splash-card {
+    max-width: 36rem;
+}
+
+.splash-eyebrow {
+    margin-bottom: 0.75rem;
+    color: #8bd3dd;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+.splash-card h1 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+.splash-card p:last-child {
+    margin-bottom: 0;
+    color: #d3e1e9;
+    font-size: 1.1rem;
+}
