@@ -1,88 +1,94 @@
 @page "/dashboard"
+@implements IDisposable
 @using Microsoft.AspNetCore.Components.Web
 
 @if (loggedInUser is null)
 {
-    <div class="pl-root">
-        <div class="pl-glow"></div>
+    <div class="gocs-stage @(isRevealed ? "is-revealed" : "")">
+        <!-- Subtle amber glow -->
+        <div class="gocs-glow"></div>
 
-        <div class="pl-header">
-            <div class="pl-icon-box">
-                <svg xmlns="http://www.w3.org/2000/svg" class="pl-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Brand Header: starts centered, glides smoothly upward -->
+        <div class="gocs-hero">
+            <div class="gocs-icon-box">
+                <svg xmlns="http://www.w3.org/2000/svg" class="gocs-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
                     <path d="M2 12h20"></path>
                 </svg>
             </div>
-            <h1 class="pl-title">GOCS</h1>
-            <p class="pl-subtitle">Gagan Overseas Consultancy Services</p>
-            <p class="pl-desk">Gulf Manpower Desk &bull; Staff Login</p>
+            <h1 class="gocs-title">GOCS</h1>
+            <p class="gocs-subtitle">Gagan Overseas Consultancy Services</p>
+            <p class="gocs-desk">Gulf Manpower Desk @(isRevealed ? "• Staff Login" : "")</p>
         </div>
 
-        <div class="pl-row" @onmouseleave="HandleRowLeave">
-            @foreach (var profile in Profiles)
-            {
-                var isActive = ActiveId == profile.Id;
-                var isBlurred = ActiveId is not null && !isActive;
+        <!-- 5 Profiles Row: fades & rises smoothly underneath the header -->
+        <div class="gocs-profiles-wrap" @onmouseleave="HandleRowLeave">
+            <div class="pl-row">
+                @foreach (var profile in Profiles)
+                {
+                    var isActive = ActiveId == profile.Id;
+                    var isBlurred = ActiveId is not null && !isActive;
 
-                <div class="pl-card @(isActive ? "pl-card-active" : isBlurred ? "pl-card-blurred" : "pl-card-idle")"
-                     @onmouseenter="() => HandleHover(profile.Id)"
-                     @onclick="() => SelectProfile(profile.Id)">
+                    <div class="pl-card @(isActive ? "pl-card-active" : isBlurred ? "pl-card-blurred" : "pl-card-idle")"
+                         @onmouseenter="() => HandleHover(profile.Id)"
+                         @onclick="() => SelectProfile(profile.Id)">
 
-                    <div class="pl-avatar @(isActive ? "pl-avatar-active" : "")" style="background: @profile.Gradient;">
-                        @profile.Initials
+                        <div class="pl-avatar @(isActive ? "pl-avatar-active" : "")" style="background: @profile.Gradient;">
+                            @profile.Initials
+                        </div>
+
+                        <h2 class="pl-name">@profile.Name</h2>
+                        <span class="pl-role">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="pl-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                                <path d="m9 12 2 2 4-4"></path>
+                            </svg>
+                            @profile.Role
+                        </span>
+
+                        <div class="pl-form-wrap @(isActive ? "pl-form-open" : "")" @onclick:stopPropagation="true">
+                            <form class="pl-form" @onsubmit="() => HandleSubmit(profile)" @onsubmit:preventDefault="true">
+                                <div class="pl-input-wrap">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="pl-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                    <input type="password"
+                                           class="pl-input"
+                                           placeholder="Password"
+                                           value="@(isActive ? password : "")"
+                                           @oninput="HandlePasswordInput" />
+                                </div>
+                                <button type="submit" class="pl-btn">
+                                    Login
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="pl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14"></path>
+                                        <path d="m12 5 7 7-7 7"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
                     </div>
+                }
+            </div>
 
-                    <h2 class="pl-name">@profile.Name</h2>
-                    <span class="pl-role">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="pl-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
-                        @profile.Role
-                    </span>
-
-                    <div class="pl-form-wrap @(isActive ? "pl-form-open" : "")" @onclick:stopPropagation="true">
-                        <form class="pl-form" @onsubmit="() => HandleSubmit(profile)" @onsubmit:preventDefault="true">
-                            <div class="pl-input-wrap">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="pl-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                                <input type="password"
-                                       class="pl-input"
-                                       placeholder="Password"
-                                       value="@(isActive ? password : "")"
-                                       @oninput="HandlePasswordInput" />
-                            </div>
-                            <button type="submit" class="pl-btn">
-                                Login
-                                <svg xmlns="http://www.w3.org/2000/svg" class="pl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M5 12h14"></path>
-                                    <path d="m12 5 7 7-7 7"></path>
-                                </svg>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            }
-        </div>
-
-        @if (!string.IsNullOrEmpty(error))
-        {
-            <p class="pl-error">@error</p>
-        }
-
-        <div class="pl-footer">
-            @if (selectedId is not null)
+            @if (!string.IsNullOrEmpty(error))
             {
-                <button type="button" class="pl-switch" @onclick="ResetSelection">
-                    Switch profile
-                </button>
+                <p class="pl-error">@error</p>
             }
-            <p class="pl-credit">
-                from <span class="pl-author">ARSHDEEP SINGH</span>
-            </p>
+
+            <div class="pl-footer">
+                @if (selectedId is not null)
+                {
+                    <button type="button" class="pl-switch" @onclick="ResetSelection">
+                        Switch profile
+                    </button>
+                }
+                <p class="pl-credit">
+                    from <span class="pl-author">ARSHDEEP SINGH</span>
+                </p>
+            </div>
         </div>
     </div>
 }
@@ -116,15 +122,25 @@ else
 }
 
 <style>
-    .pl-root { position: relative; display: flex; min-height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg, #0b4f4a 0%, #0f6b63 50%, #083835 100%); padding: 3rem 1rem; color: #fff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; box-sizing: border-box; }
-    .pl-glow { pointer-events: none; position: absolute; top: -6rem; height: 20rem; width: 20rem; border-radius: 9999px; background: rgba(251, 191, 36, 0.15); filter: blur(64px); }
-    .pl-header { position: relative; z-index: 10; margin-bottom: 3rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .pl-icon-box { margin-bottom: 0.75rem; display: flex; height: 3.5rem; width: 3.5rem; align-items: center; justify-content: center; border-radius: 1rem; border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(255, 255, 255, 0.1); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); backdrop-filter: blur(4px); }
-    .pl-globe { height: 1.75rem; width: 1.75rem; color: #fcd34d; }
-    .pl-title { margin: 0; font-size: 2.25rem; font-weight: 700; letter-spacing: 0.18em; color: #fff; }
-    .pl-subtitle { margin: 0.25rem 0 0 0; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.025em; color: rgba(236, 253, 245, 0.9); }
-    .pl-desk { margin: 0.25rem 0 0 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: rgba(252, 211, 77, 0.9); }
-    .pl-row { position: relative; z-index: 10; display: flex; width: 100%; max-width: 72rem; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem; }
+    .gocs-stage { position: relative; display: flex; min-height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg, #0b4f4a 0%, #0f6b63 50%, #083835 100%); padding: 2.5rem 1rem; color: #fff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; box-sizing: border-box; }
+    .gocs-glow { pointer-events: none; position: absolute; top: 30%; height: 22rem; width: 22rem; border-radius: 9999px; background: rgba(251, 191, 36, 0.15); filter: blur(64px); transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+    .is-revealed .gocs-glow { top: -6rem; }
+
+    /* Hero starts vertically centered, glides smoothly upward */
+    .gocs-hero { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; text-align: center; transform: translateY(11rem) scale(1.18); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1); margin-bottom: 0; }
+    .is-revealed .gocs-hero { transform: translateY(0) scale(1); margin-bottom: 2.75rem; }
+
+    .gocs-icon-box { margin-bottom: 0.75rem; display: flex; height: 3.5rem; width: 3.5rem; align-items: center; justify-content: center; border-radius: 1rem; border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(255, 255, 255, 0.1); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); backdrop-filter: blur(4px); }
+    .gocs-globe { height: 1.75rem; width: 1.75rem; color: #fcd34d; }
+    .gocs-title { margin: 0; font-size: 3rem; font-weight: 700; letter-spacing: 0.2em; color: #fff; }
+    .gocs-subtitle { margin: 0.25rem 0 0 0; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.025em; color: rgba(236, 253, 245, 0.9); }
+    .gocs-desk { margin: 0.25rem 0 0 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: rgba(252, 211, 77, 0.9); }
+
+    /* Profiles container starts hidden slightly below, rises & fades in */
+    .gocs-profiles-wrap { position: relative; z-index: 10; display: flex; width: 100%; max-width: 72rem; flex-direction: column; align-items: center; opacity: 0; transform: translateY(2.5rem); pointer-events: none; transition: opacity 0.7s ease 0.25s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s; }
+    .is-revealed .gocs-profiles-wrap { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .pl-row { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem; }
     .pl-card { position: relative; display: flex; width: 11rem; cursor: pointer; flex-direction: column; align-items: center; border-radius: 1rem; border: 1px solid rgba(255, 255, 255, 0.15); padding: 1.25rem; backdrop-filter: blur(12px); transition: all 0.3s ease-out; box-sizing: border-box; }
     .pl-card-idle { z-index: 20; background: rgba(255, 255, 255, 0.1); }
     .pl-card-idle:hover { border-color: rgba(252, 211, 77, 0.5); }
@@ -146,13 +162,13 @@ else
     .pl-btn { display: flex; width: 100%; cursor: pointer; align-items: center; justify-content: center; gap: 0.375rem; border: none; border-radius: 0.5rem; background: #fbbf24; padding: 0.5rem; font-size: 0.75rem; font-weight: 600; color: #083835; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: background 0.2s; }
     .pl-btn:hover { background: #fcd34d; }
     .pl-arrow { height: 0.875rem; width: 0.875rem; }
-    .pl-error { position: relative; z-index: 10; margin: 1.5rem 0 0 0; border-radius: 0.5rem; border: 1px solid rgba(251, 113, 133, 0.4); background: rgba(244, 63, 94, 0.2); padding: 0.5rem 1rem; font-size: 0.75rem; font-weight: 500; color: #ffe4e6; }
-    .pl-footer { position: relative; z-index: 10; margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+    .pl-error { margin: 1.5rem 0 0 0; border-radius: 0.5rem; border: 1px solid rgba(251, 113, 133, 0.4); background: rgba(244, 63, 94, 0.2); padding: 0.5rem 1rem; font-size: 0.75rem; font-weight: 500; color: #ffe4e6; }
+    .pl-footer { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
     .pl-switch { background: none; border: none; cursor: pointer; font-size: 0.75rem; color: rgba(209, 250, 229, 0.75); text-underline-offset: 4px; }
     .pl-switch:hover { color: #fcd34d; text-decoration: underline; }
     .pl-credit { margin: 0; font-size: 11px; letter-spacing: 0.025em; color: rgba(209, 250, 229, 0.6); }
     .pl-author { font-weight: 600; color: #fcd34d; }
-    @@media (min-width: 640px) { .pl-title { font-size: 3rem; } .pl-subtitle { font-size: 0.875rem; } .pl-row { gap: 1.5rem; } .pl-card { width: 12rem; } }
+    @@media (min-width: 640px) { .pl-row { gap: 1.5rem; } .pl-card { width: 12rem; } }
 </style>
 
 @code {
@@ -167,6 +183,9 @@ else
         new("reception", "Sukhvir singh", "Reception", "Ss", "662266", "linear-gradient(135deg, #fb7185, #db2777)")
     };
 
+    private bool isRevealed = false;
+    private CancellationTokenSource? cts;
+
     private string? hoveredId;
     private string? selectedId;
     private string password = string.Empty;
@@ -174,6 +193,23 @@ else
     private StaffProfile? loggedInUser;
 
     private string? ActiveId => selectedId ?? hoveredId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            cts = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(2500, cts.Token);
+                isRevealed = true;
+                StateHasChanged();
+            }
+            catch (TaskCanceledException)
+            {
+            }
+        }
+    }
 
     private void HandleHover(string id)
     {
@@ -237,5 +273,11 @@ else
     {
         loggedInUser = null;
         ResetSelection();
+    }
+
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
     }
 }
